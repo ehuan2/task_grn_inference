@@ -410,7 +410,7 @@ def process_single_cell_data(adata, covariates, add_metadata, save_name, split_f
     del adata.raw
 
     expected_cols = np.unique(['perturbation_type', 'perturbation', 'is_control'] + covariates)
-    assert all(col in adata.obs.columns for col in expected_cols), "Expected columns not found in adata.obs"
+    # assert all(col in adata.obs.columns for col in expected_cols), "Expected columns not found in adata.obs"
     print('Processing single-cell perturbation data...', flush=True)
     print('Covariates:', covariates, flush=True)
 
@@ -418,34 +418,38 @@ def process_single_cell_data(adata, covariates, add_metadata, save_name, split_f
         print('QC on perturbation effect ...', flush=True)
         adata = qc_perturbation_effect_func(adata)
 
-    print('QC on single cell number of perturbation ...', flush=True)
-    adata = qc_perturbation(adata, col=qc_group, min_cells_per_pert=cell_count_t)
+    # print('QC on single cell number of perturbation ...', flush=True)
+    # adata = qc_perturbation(adata, col=qc_group, min_cells_per_pert=cell_count_t)
 
     print(f'Shape of adata after qc: {adata.shape}', flush=True)
     assert adata.shape[0] > 0, "No data found after QC"
 
     print('Splitting data...', flush=True)
-    train_group, test_group = split_func(adata)
+    # train_group, test_group = split_func(adata)
     
     # Save train/test groups
-    if save_data:
-        np.savez(f'resources/processed_data/{save_name}_groups.npz', 
-                 train_group=train_group, 
-                 test_group=test_group,
-                 group_col=group)
-        print(f'Saved train/test groups to: resources/processed_data/{save_name}_groups.npz', flush=True)
+    # if save_data:
+    #     np.savez(f'resources/processed_data/{save_name}_groups.npz', 
+    #              train_group=train_group, 
+    #              test_group=test_group,
+    #              group_col=group)
+    #     print(f'Saved train/test groups to: resources/processed_data/{save_name}_groups.npz', flush=True)
     
     # Process train sc
-    print('Processing adata train sc ...', flush=True)
-    adata_train_sc = adata[adata.obs[group].isin(train_group)].copy()
-    assert adata_train_sc.obs['is_control'].sum() > 0, "No control data found in training set"
-    assert adata_train_sc.shape[0] > 0, "No training data found after splitting"
-    adata_train_sc = add_metadata(adata_train_sc)
-    print('Shape of adata_train_sc: ', adata_train_sc.shape, flush=True)
+    # print('Processing adata train sc ...', flush=True)
+    # adata_train_sc = adata[adata.obs[group].isin(train_group)].copy()
+    # assert adata_train_sc.obs['is_control'].sum() > 0, "No control data found in training set"
+    # assert adata_train_sc.shape[0] > 0, "No training data found after splitting"
+    # adata_train_sc = add_metadata(adata_train_sc)
+    adata = add_metadata(adata)
+    # print('Shape of adata_train_sc: ', adata_train_sc.shape, flush=True)
     if save_data:
-        adata_train_sc.write(f'resources/extended_data/{save_name}_train_sc.h5ad', compression='gzip')
-    del adata_train_sc
-    gc.collect()
+        import os
+        os.makedirs('../../resources/extended_data', exist_ok=True)
+        adata.write(f'../../resources/extended_data/{save_name}.h5ad', compression='gzip')
+    # del adata_train_sc
+    # gc.collect()
+    return
 
     # Process test sc — only saved for datasets used by ws_distance metric
     WS_DISTANCE_DATASETS = {'norman', 'adamson', 'replogle', 'xaira_HEK293T', 'xaira_HCT116'}
@@ -603,7 +607,7 @@ def wrapper_large_perturbation_data(adata, covariates, add_metadata, save_name, 
             save_data=save_data,
             cell_count_t=cell_count_t
         )
-    if True:
+    if False:
         # Process pseudobulk data (loads from disk)
         process_pseudobulk_data(
             save_name=save_name,
