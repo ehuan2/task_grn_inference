@@ -29,5 +29,5 @@ fi
 # base lacks genernbi. $CONDA_EXE (exported on activation) points to the outer conda;
 # use it to source the right conda.sh so `conda activate genernbi` resolves correctly.
 source "$("$CONDA_EXE" info --base)/etc/profile.d/conda.sh"
-conda activate genernbi
+conda activate genernib
 python src/methods/${method}/script.py $python_args
